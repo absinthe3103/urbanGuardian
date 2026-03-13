@@ -1,0 +1,8 @@
+{
+  "devDependencies": {
+    "@types/three": "^0.183.1"
+  },
+  "dependencies": {
+    "three": "^0.183.2"
+  }
+}

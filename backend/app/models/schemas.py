@@ -1,27 +1,41 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List
+from pydantic import BaseModel, Field, validator
+from typing import List, Dict, Any, Optional
 from enum import Enum
 
 
-class RiskLevelEnum(str, Enum):
-    stable  = "stable"
-    warning = "warning"
-    hazard  = "hazard"
+class RiskLevel(str, Enum):
+    """Risk classification enum"""
+    STABLE = "stable"
+    WARNING = "warning"
+    HAZARD = "hazard"
 
 
-class AnalyzeRequest(BaseModel):
+class SoilParametersRequest(BaseModel):
+    """Request model for soil parameters"""
+    cohesion: float = Field(..., gt=0, description="Soil cohesion in kPa")
+    friction_angle: float = Field(..., ge=0, le=90, description="Friction angle in degrees")
     soil_density: float = Field(..., gt=0, description="Soil density in kg/m³")
-    moisture: float = Field(..., ge=0, le=1, description="Volumetric water content 0–1")
+    moisture: float = Field(..., ge=0, le=1.0, description="Moisture content (0-1)")
     slope_angle: float = Field(..., ge=0, le=90, description="Slope angle in degrees")
-    cohesion: float = Field(..., ge=0, description="Soil cohesion c' in kPa")
-    friction_angle: float = Field(..., ge=0, le=45, description="Internal friction angle φ' in degrees")
-    depth: float = Field(1.0, gt=0, description="Analysis depth in metres")
-    pore_pressure_ratio: float = Field(0.0, ge=0, le=1, description="Pore pressure ratio ru")
-    include_ai_recommendations: bool = True
-    weather_forecast_days: int = Field(3, ge=0, le=7)
+    depth: float = Field(default=1.0, gt=0, description="Analysis depth in meters")
+    pore_pressure_ratio: float = Field(default=0.0, ge=0, le=1.0, description="Pore pressure ratio (0-1)")
+
+    class Config:
+        schema_extra = {
+            "example": {
+                "cohesion": 20,
+                "friction_angle": 35,
+                "soil_density": 1800,
+                "moisture": 0.15,
+                "slope_angle": 25,
+                "depth": 2.0,
+                "pore_pressure_ratio": 0.1
+            }
+        }
 
 
 class StressComponents(BaseModel):
+    """Stress component breakdown"""
     normal_stress: float
     pore_pressure: float
     shear_stress: float
@@ -29,34 +43,46 @@ class StressComponents(BaseModel):
     friction_contribution: float
 
 
-class RainfallScenario(BaseModel):
-    fs: float
-    risk_level: RiskLevelEnum
-
-
-class AnalyzeResponse(BaseModel):
-    factor_of_safety: float
-    risk_level: RiskLevelEnum
+class AnalysisResult(BaseModel):
+    """Result of geotechnical analysis"""
+    fs: float = Field(..., description="Factor of Safety")
+    risk_level: RiskLevel
     components: StressComponents
-    ai_recommendations: Optional[dict] = None
-    rainfall_scenarios: Optional[dict[str, RainfallScenario]] = None
 
 
-class SimulateRequest(BaseModel):
-    base_request: AnalyzeRequest
-    what_if: dict  # e.g. {"slope_angle": 20, "cohesion": 25}
+class AIRecommendation(BaseModel):
+    """Single AI recommendation"""
+    action: str
+    priority: str = Field(..., regex="^(high|medium|low|critical)$")
+    estimated_cost: str
 
 
-class GridCell(BaseModel):
-    x: int
-    y: int
-    params: AnalyzeRequest
+class AIAdvisoryResponse(BaseModel):
+    """AI advisory response"""
+    risk_assessment: str
+    recommendations: List[AIRecommendation]
+    urgency: str = Field(..., regex="^(immediate|1week|1month|none)$")
+    restrictions: List[str]
+    confidence_score: float = Field(..., ge=0, le=1.0)
 
 
-class GridAnalyzeRequest(BaseModel):
-    cells: List[List[AnalyzeRequest]]
+class RainfallScenarioRequest(BaseModel):
+    """Request for rainfall impact analysis"""
+    soil_params: SoilParametersRequest
+    rainfall_mm: float = Field(..., ge=0, description="Rainfall in millimeters")
+    duration_hours: float = Field(..., ge=0, description="Duration in hours")
 
 
-class GridAnalyzeResponse(BaseModel):
+class GridAnalysisRequest(BaseModel):
+    """Request for grid-based analysis"""
+    grid_params: List[List[SoilParametersRequest]] = Field(..., min_items=1)
+    location: Optional[str] = None
+
+
+class GridAnalysisResponse(BaseModel):
+    """Response for grid analysis"""
     heatmap: List[List[float]]
-    risk_summary: dict
+    risk_distribution: Dict[str, int]  # Count of cells per risk level
+    max_fs: float
+    min_fs: float
+    mean_fs: float

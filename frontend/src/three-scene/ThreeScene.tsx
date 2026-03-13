@@ -2,21 +2,20 @@ import React, { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Grid, Text } from "@react-three/drei";
 import * as THREE from "three";
-import type { Mesh } from "three";
 
 interface Props {
   riskLevel: "stable" | "warning" | "hazard";
   fs?: number;
 }
 
-const RISK_COLORS: Record<Props["riskLevel"], number> = {
+const RISK_COLORS = {
   stable:  0x22c55e,
   warning: 0xf59e0b,
   hazard:  0xef4444,
 };
 
 const TerrainMesh: React.FC<{ riskLevel: Props["riskLevel"] }> = ({ riskLevel }) => {
-  const meshRef = useRef<Mesh>(null!);
+  const meshRef = useRef<THREE.Mesh>(null!);
   const color = RISK_COLORS[riskLevel];
 
   const geometry = useMemo(() => {

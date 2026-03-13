@@ -1,0 +1,14 @@
+{
+  "stable_slope": {
+    "cohesion": 20, "friction_angle": 35, "soil_density": 1800,
+    "moisture": 0.1, "slope_angle": 15, "depth": 1.0, "pore_pressure_ratio": 0.0
+  },
+  "warning_slope": {
+    "cohesion": 15, "friction_angle": 30, "soil_density": 1800,
+    "moisture": 0.25, "slope_angle": 30, "depth": 2.0, "pore_pressure_ratio": 0.1
+  },
+  "hazard_slope": {
+    "cohesion": 5, "friction_angle": 20, "soil_density": 2000,
+    "moisture": 0.45, "slope_angle": 45, "depth": 1.0, "pore_pressure_ratio": 0.4
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Kuala Lumpur Granite Hill",
+    "description": "Weathered granite, moderate slope",
+    "soil_density": 1900, "moisture": 0.2, "slope_angle": 28,
+    "cohesion": 18, "friction_angle": 33, "depth": 2.0, "pore_pressure_ratio": 0.05
+  },
+  {
+    "name": "Coastal Marine Clay",
+    "description": "Soft marine clay with high pore pressure",
+    "soil_density": 1600, "moisture": 0.4, "slope_angle": 15,
+    "cohesion": 8, "friction_angle": 18, "depth": 3.0, "pore_pressure_ratio": 0.3
+  },
+  {
+    "name": "Sandy Loam Embankment",
+    "description": "Compacted embankment fill",
+    "soil_density": 1750, "moisture": 0.15, "slope_angle": 35,
+    "cohesion": 12, "friction_angle": 30, "depth": 1.5, "pore_pressure_ratio": 0.0
+  }
+]
